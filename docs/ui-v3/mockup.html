@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星期衣 · UI v3 视觉稿</title>
+<style>
+/* ============ 设计令牌 · 黛青 × 暖纸（v3 / v2.0.0 候选） ============ */
+:root{
+  --primary:#0F766E; --primary-hover:#115E59; --primary-active:#134E4A;
+  --primary-soft:#E6F2F0; --primary-softer:#F2F8F6; --primary-ring:rgba(15,118,110,.22);
+  --bg:#F5F3EE; --card:#FFFFFF; --border:#E8E4DB; --border-strong:#C9C2B4;
+  --divider:#F0EDE6;
+  --text:#202423; --text-sub:#4A514E; --text-faint:#6E7671; --text-disabled:#A8AFAA;
+  --success:#16A34A; --success-ink:#147A3B; --success-soft:#E6F5EC;
+  --warning:#D97706; --warning-ink:#9A5B06; --warning-soft:#FDF3E3;
+  --danger:#DC2626; --danger-ink:#B4231E; --danger-soft:#FDEBEB;
+  --gold:#B8860B;
+  --sidebar:#0C3B33; --sidebar-deep:#092E28; --sidebar-ink:#E4EFEB; --sidebar-dim:#8FB3AA;
+  --sidebar-line:rgba(255,255,255,.08); --sidebar-hover:rgba(255,255,255,.06);
+  --sidebar-active:rgba(255,255,255,.10);
+  --shadow-1:0 1px 2px rgba(31,32,27,.05);
+  --shadow-2:0 1px 3px rgba(31,32,27,.07),0 1px 2px rgba(31,32,27,.04);
+  --shadow-3:0 8px 24px rgba(31,32,27,.10);
+  --shadow-4:0 16px 40px rgba(31,32,27,.16);
+  --r-control:8px; --r-card:12px; --r-dialog:16px; --r-pill:999px; --r-thumb:6px;
+  --ease:cubic-bezier(.22,.8,.3,1);
+  --font-mono:"JetBrains Mono",Consolas,"SFMono-Regular",monospace;
+  --auth-glow-warm:rgba(255,150,40,.10); --auth-glow-cool:rgba(15,118,110,.16);
+  --auth-base:linear-gradient(142deg,#F4F1EA 0%,#E8F0EC 52%,#EDF1EC 100%);
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --primary:#2DD4BF; --primary-hover:#5EEAD4; --primary-active:#99F6E4;
+  --primary-soft:#14302C; --primary-softer:#0F2623; --primary-ring:rgba(45,212,191,.28);
+  --bg:#101413; --card:#161B19; --border:#2A322F; --border-strong:#3A4541;
+  --divider:#1D2421;
+  --text:#E8EEEB; --text-sub:#A9B4AF; --text-faint:#7E8B85; --text-disabled:#5A6660;
+  --success:#4ADE9E; --success-ink:#6EE7B7; --success-soft:#14302A;
+  --warning:#F0B429; --warning-ink:#FBBF24; --warning-soft:#2F2716;
+  --danger:#FF7A6B; --danger-ink:#FF9384; --danger-soft:#34201F;
+  --gold:#F0B429;
+  --sidebar:#0A2A25; --sidebar-deep:#07211D; --sidebar-ink:#D9E8E3; --sidebar-dim:#7BA89E;
+  --sidebar-line:rgba(255,255,255,.07); --sidebar-hover:rgba(255,255,255,.05);
+  --sidebar-active:rgba(45,212,191,.14);
+  --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 1px 3px rgba(0,0,0,.5);
+  --shadow-3:0 8px 24px rgba(0,0,0,.5); --shadow-4:0 16px 40px rgba(0,0,0,.6);
+  --auth-base:linear-gradient(142deg,#0E1412 0%,#10201D 52%,#0E1916 100%);
+  color-scheme:dark;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  font-size:14px;color:var(--text);background:var(--bg);height:100vh;overflow:hidden;
+}
+.mono{font-family:var(--font-mono)}
+/* ---------- 预览工具条（仅设计稿，非产品） ---------- */
+.devbar{
+  position:fixed;right:14px;top:14px;z-index:999;display:flex;gap:8px;align-items:center;
+  background:rgba(20,24,23,.86);backdrop-filter:blur(8px);color:#fff;border-radius:999px;
+  padding:6px 8px;box-shadow:var(--shadow-3);font-size:12px;
+}
+.devbar .lbl{opacity:.72;padding:0 6px}
+.devbar button{
+  border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;
+  padding:5px 11px;cursor:pointer;font-size:12px;font-family:inherit;
+}
+.devbar button.on{background:var(--primary);font-weight:600}
+.devbar button:hover{background:rgba(255,255,255,.22)}
+/* ---------- 通用组件 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;
+  border-radius:var(--r-control);height:34px;padding:0 16px;font-size:14px;font-family:inherit;
+  cursor:pointer;transition:background .17s var(--ease),border-color .17s var(--ease),
+  color .17s var(--ease),box-shadow .17s var(--ease),transform .12s var(--ease);white-space:nowrap;font-weight:500;
+}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.99)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--primary-ring)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 1px 2px rgba(15,118,110,.22)}
+.btn-primary:hover:not(:disabled){background:var(--primary-hover)}
+.btn-ghost{background:var(--card);border-color:var(--border);color:var(--text)}
+.btn-ghost:hover:not(:disabled){border-color:var(--primary);color:var(--primary);background:var(--primary-softer)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover:not(:disabled){background:var(--danger-ink)}
+.btn-sm{height:26px;padding:0 10px;font-size:13px}
+.btn-lg{height:42px;padding:0 22px;font-size:15px}
+.btn-block{width:100%}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:20px;box-shadow:var(--shadow-1)}
+.card-title{font-size:14px;font-weight:600;margin-bottom:16px;color:var(--text)}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:var(--r-pill);padding:2px 9px;font-size:12px;font-weight:500;line-height:18px}
+.tag-green{background:var(--success-soft);color:var(--success-ink)}
+.tag-orange{background:var(--warning-soft);color:var(--warning-ink)}
+.tag-red{background:var(--danger-soft);color:var(--danger-ink)}
+.tag-gray{background:var(--border);color:var(--text-sub)}
+.tag-gold{background:rgba(184,134,11,.12);color:var(--gold)}
+input,select,textarea{
+  width:100%;border:1px solid var(--border);border-radius:var(--r-control);padding:9px 12px;
+  font-size:14px;font-family:inherit;color:var(--text);background:var(--card);outline:none;
+  transition:border-color .17s var(--ease),box-shadow .17s var(--ease);
+}
+input::placeholder{color:var(--text-disabled)}
+input:focus{box-shadow:0 0 0 3px var(--primary-ring)}
+/* ---------- 登录页 ---------- */
+.login-wrap{
+  height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:
+    radial-gradient(720px 380px at 82% 8%, var(--auth-glow-warm), transparent 62%),
+    radial-gradient(860px 520px at 12% 92%, var(--auth-glow-cool), transparent 66%),
+    var(--auth-base);
+}
+.login-card{width:400px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-dialog);padding:32px;box-shadow:var(--shadow-3)}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.login-logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-hover));display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff}
+.login-brand h1{font-size:20px;font-weight:600}
+.login-brand p{font-size:12px;color:var(--text-faint);margin-top:2px}
+.login-card label{display:block;font-size:13px;color:var(--text-sub);margin:14px 0 6px}
+.login-card .btn-block{margin-top:20px}
+.login-sub{font-size:12px;color:var(--text-faint);text-align:center;margin-top:16px}
+.login-sub a{color:var(--primary);text-decoration:none}
+/* ---------- 外壳 ---------- */
+.shell{display:flex;height:100vh}
+.sidebar{
+  width:232px;flex:0 0 232px;background:var(--sidebar);color:var(--sidebar-ink);
+  display:flex;flex-direction:column;padding:18px 14px;transition:width .2s var(--ease);
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 6px 18px}
+.logo-brand{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--primary-active));display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex:0 0 34px}
+.brand-name{font-size:15px;font-weight:600;color:#fff}
+.brand-sub{font-size:11px;color:var(--sidebar-dim);margin-top:1px}
+.nav{flex:1;overflow-y:auto}
+.nav-group{margin:10px 0 4px;font-size:11px;color:var(--sidebar-dim);padding:0 10px;letter-spacing:.5px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:var(--sidebar-ink);
+  padding:9px 10px;border-radius:9px;cursor:pointer;font-size:14px;font-family:inherit;text-align:left;
+  transition:background .15s var(--ease),color .15s var(--ease);margin-bottom:2px;
+}
+.nav-item:hover{background:var(--sidebar-hover)}
+.nav-item.active{background:var(--sidebar-active);color:#fff;font-weight:600}
+.nav-item .ic{width:20px;height:20px;flex:0 0 20px;opacity:.85;display:inline-flex;align-items:center;justify-content:center}
+.nav-item.active .ic{opacity:1;color:#7DE3D4}
+.sidebar-foot{border-top:1px solid var(--sidebar-line);padding-top:14px;margin-top:8px}
+.status-pill{display:flex;align-items:center;gap:8px;background:var(--sidebar-hover);border-radius:var(--r-pill);padding:7px 11px;font-size:12px;color:var(--sidebar-ink)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.2)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:12px 6px 10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;flex:0 0 32px}
+.user-name{font-size:13px;font-weight:600;color:#fff}
+.user-role{font-size:11px;color:var(--sidebar-dim)}
+.sidebar-version{font-size:11px;color:var(--sidebar-dim);padding:2px 6px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:64px;flex:0 0 64px;display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--card);border-bottom:1px solid var(--border)}
+.topbar h2{font-size:20px;font-weight:600;flex:1}
+.search{width:300px;position:relative}
+.search input{padding-left:34px;height:36px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--text-faint)}
+.content{flex:1;overflow-y:auto;padding:24px}
+.page-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px}
+.page-head h1{font-size:24px;font-weight:600}
+.page-head p{font-size:13px;color:var(--text-faint);margin-top:4px}
+.page-head .actions{margin-left:auto;display:flex;gap:10px}
+/* ---------- 工作台 ---------- */
+.greet{font-size:15px;color:var(--text-sub);margin-bottom:18px}
+.greet b{color:var(--text);font-size:18px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:20px;box-shadow:var(--shadow-1)}
+.stat-card .lbl{font-size:13px;color:var(--text-sub)}
+.stat-card .val{font-size:32px;font-weight:600;font-family:var(--font-mono);margin:8px 0 4px;letter-spacing:-.5px}
+.stat-card .delta{font-size:12px}
+.stat-card .delta.up{color:var(--success-ink)}
+.stat-card .delta.warn{color:var(--warning-ink)}
+.quick-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.quick-card{
+  display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r-card);padding:20px;cursor:pointer;box-shadow:var(--shadow-1);transition:box-shadow .17s var(--ease),border-color .17s var(--ease),transform .17s var(--ease);
+}
+.quick-card:hover{box-shadow:var(--shadow-3);border-color:var(--primary);transform:translateY(-2px)}
+.quick-card .q-ic{width:48px;height:48px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 48px}
+.quick-card .q-t{font-size:15px;font-weight:600}
+.quick-card .q-s{font-size:12px;color:var(--text-faint);margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.photo-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-thumb);overflow:hidden;cursor:pointer;box-shadow:var(--shadow-1);transition:box-shadow .17s var(--ease),border-color .17s var(--ease)}
+.photo-card:hover{box-shadow:var(--shadow-3);border-color:var(--primary)}
+.ph{aspect-ratio:4/3;background:linear-gradient(135deg,#DDEAE6,#C9DCD6);position:relative}
+[data-theme="dark"] .ph{background:linear-gradient(135deg,#24302C,#1E2B27)}
+.ph .no{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:4px;font-size:11px;padding:1px 6px;font-family:var(--font-mono)}
+.pm{padding:9px 10px}
+.pm .bc{font-size:12px;font-family:var(--font-mono);color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm .meta{font-size:11px;color:var(--text-faint);margin-top:3px}
+/* ---------- 拍照 ---------- */
+.capture-layout{display:flex;gap:16px;height:calc(100vh - 64px - 48px)}
+.capture-main{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.viewfinder{
+  flex:1;background:#0B1512;border:1px solid var(--primary);border-radius:var(--r-card);
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:280px;
+  box-shadow:inset 0 0 0 1px rgba(15,118,110,.3);
+}
+.viewfinder .grid-overlay{
+  position:absolute;inset:0;background:
+    linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.viewfinder .cam-msg{color:rgba(255,255,255,.75);font-size:14px;text-align:center;position:relative;z-index:2}
+.viewfinder .cam-msg .big{font-size:34px;display:block;margin-bottom:8px}
+.vf-badges{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;z-index:3}
+.vf-badge{background:rgba(0,0,0,.55);backdrop-filter:blur(4px);color:#fff;border-radius:var(--r-pill);font-size:11px;padding:3px 9px;font-family:var(--font-mono)}
+.vf-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;border-radius:var(--r-pill);font-size:12px;padding:5px 14px;white-space:nowrap;z-index:3}
+.capture-tools{display:flex;align-items:center;gap:12px}
+.capture-tools .barcode{flex:1;display:flex;gap:8px}
+.barcode input{font-family:var(--font-mono);height:40px;font-size:15px}
+.brightness{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-sub);width:190px}
+.brightness input[type=range]{flex:1;accent-color:var(--primary)}
+.capture-side{width:280px;flex:0 0 280px;display:flex;flex-direction:column;gap:12px}
+.shot-queue{flex:1;background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;min-height:0;box-shadow:var(--shadow-1)}
+.shot-queue h3{font-size:14px;font-weight:600;margin-bottom:4px}
+.shot-queue .sub{font-size:11px;color:var(--text-faint);margin-bottom:12px}
+.shot-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.shot-item{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:7px}
+.shot-item .th{width:52px;height:40px;border-radius:5px;background:linear-gradient(135deg,#DDEAE6,#C9DCD6);flex:0 0 52px}
+[data-theme="dark"] .shot-item .th{background:linear-gradient(135deg,#24302C,#1E2B27)}
+.shot-item .no{font-family:var(--font-mono);font-size:12px;font-weight:600;width:20px}
+.shot-item .t{font-size:11px;color:var(--text-faint);flex:1;font-family:var(--font-mono)}
+.shot-item .x{border:0;background:transparent;color:var(--text-faint);cursor:pointer;font-size:14px;padding:2px 4px}
+.shot-item .x:hover{color:var(--danger)}
+.shot-queue .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-faint);font-size:13px;text-align:center;gap:6px}
+.shot-queue .empty .e{font-size:30px}
+.queue-actions{display:flex;gap:8px;margin-top:12px}
+/* ---------- 查询 ---------- */
+.filter-bar{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.filter-bar .f{flex:1}
+.filter-bar .f label{display:block;font-size:12px;color:var(--text-sub);margin-bottom:5px}
+.result-bar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.result-bar .count{font-size:13px;color:var(--text-sub)}
+.result-bar .count b{font-family:var(--font-mono);color:var(--text)}
+.result-bar .acts{margin-left:auto;display:flex;gap:8px}
+.pager{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px}
+.pager .pg{min-width:30px;height:30px;border:1px solid var(--border);background:var(--card);border-radius:7px;cursor:pointer;font-family:var(--font-mono);font-size:13px;color:var(--text-sub);padding:0 8px}
+.pager .pg.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.pager .pg:disabled{opacity:.4;cursor:not-allowed}
+/* ---------- 总览 ---------- */
+.ov-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.ov-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:18px 20px;box-shadow:var(--shadow-1)}
+.ov-card .lbl{font-size:13px;color:var(--text-sub)}
+.ov-card .val{font-size:28px;font-weight:600;font-family:var(--font-mono);margin-top:8px}
+.role-bar{height:10px;border-radius:999px;overflow:hidden;display:flex;margin:14px 0 10px}
+.role-bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-sub)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.two-col{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--text-faint);font-weight:500;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--divider)}
+td{padding:9px 10px;border-bottom:1px solid var(--divider);color:var(--text-sub)}
+td.mono,td .mono{font-family:var(--font-mono);color:var(--text)}
+/* ---------- 屏幕切换 ---------- */
+.screen{display:none}
+.screen.on{display:block}
+#screen-login.on{display:flex}
+</style>
+</head>
+<body>
+
+<div class="devbar">
+  <span class="lbl">设计稿预览 v3</span>
+  <button data-go="login">登录页</button>
+  <button data-go="home" class="on">工作台</button>
+  <button data-go="capture">衣物拍照</button>
+  <button data-go="query">记录查询</button>
+  <button data-go="overview">数据总览</button>
+  <button id="themeBtn">深色</button>
+</div>
+
+<!-- ============ 登录页 ============ -->
+<div class="screen" id="screen-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo">🧺</div>
+        <div>
+          <h1>星期衣精致洗衣</h1>
+          <p>衣物照片系统 · 扫码拍照留档</p>
+        </div>
+      </div>
+      <label>账号</label>
+      <input value="admin" placeholder="用户名">
+      <label>密码</label>
+      <input type="password" value="admin123" placeholder="密码">
+      <button class="btn btn-primary btn-lg btn-block" id="btnLogin">登 录</button>
+      <div class="login-sub">
+        <a href="javascript:;">⚙️ 服务器设置</a> · 版本 v2.0.0 · <a href="javascript:;">一键下载安装包</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 外壳（登录后） ============ -->
+<div class="shell" id="shell" style="display:none">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo-brand">🧺</div>
+      <div>
+        <div class="brand-name">星期衣精致洗衣</div>
+        <div class="brand-sub">衣物照片系统 · 管理端</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">工作区</div>
+      <button class="nav-item active" data-go="home"><span class="ic">🏠</span>工作台</button>
+      <button class="nav-item" data-go="capture"><span class="ic">📷</span>衣物拍照</button>
+      <button class="nav-item" data-go="query"><span class="ic">🔍</span>记录查询</button>
+      <div class="nav-group">门店</div>
+      <button class="nav-item" data-go="overview"><span class="ic">📊</span>数据总览</button>
+      <button class="nav-item"><span class="ic">👥</span>用户与权限</button>
+      <button class="nav-item"><span class="ic">📜</span>操作日志</button>
+      <button class="nav-item"><span class="ic">🗂️</span>数据查看</button>
+      <div class="nav-group">账户与帮助</div>
+      <button class="nav-item"><span class="ic">⚙️</span>系统设置</button>
+      <button class="nav-item"><span class="ic">📖</span>操作手册</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="status-pill"><span class="status-dot"></span>本机服务端 · 已连接</div>
+      <div class="user-chip">
+        <div class="avatar">管</div>
+        <div>
+          <div class="user-name">系统管理员</div>
+          <div class="user-role">admin · 本机服务端</div>
+        </div>
+      </div>
+      <div class="sidebar-version">版本 v2.0.0 · 最新 v2.0.0</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 工作台 -->
+    <section class="screen on" id="screen-home">
+      <div class="topbar"><h2>工作台</h2>
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><input placeholder="搜索条码 / 关键词"></div>
+      </div>
+      <div class="content">
+        <div class="page-head">
+          <div><h1>下午好，李店员</h1><p>2026 年 11 月 29 日 · 星期六</p></div>
+          <div class="actions"><button class="btn btn-ghost" data-go="query">直接查订单</button><button class="btn btn-primary" data-go="capture">📷 进入拍照台</button></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-card"><div class="lbl">今日收衣</div><div class="val">128</div><div class="delta up">↑ 较昨日 +12 件</div></div>
+          <div class="stat-card"><div class="lbl">本月累计</div><div class="val">2,846</div><div class="delta up">↑ 门店排名第 1</div></div>
+          <div class="stat-card"><div class="lbl">待取件</div><div class="val">37</div><div class="delta warn">最长滞留 5 天</div></div>
+        </div>
+        <div class="quick-row">
+          <div class="quick-card" data-go="capture"><div class="q-ic">📷</div><div><div class="q-t">开始收衣拍照</div><div class="q-s">扫码后自动进入拍摄 · 空格拍照 · 回车保存</div></div></div>
+          <div class="quick-card" data-go="query"><div class="q-ic">🔍</div><div><div class="q-t">直接查订单</div><div class="q-s">按条码 / 日期定位照片，取衣核对</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="display:flex;align-items:center;justify-content:space-between">最近收衣<span class="tag tag-gray">查看全部 →</span></div>
+          <div class="grid">
+            <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261129001</div><div class="meta">14:32 · 3 张 · 本人</div></div></div>
+            <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261129002</div><div class="meta">14:05 · 2 张 · 张敏</div></div></div>
+            <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261129003</div><div class="meta">13:48 · 4 张 · 本人</div></div></div>
+            <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261129004</div><div class="meta">13:21 · 1 张 · 王强</div></div></div>
+            <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261129005</div><div class="meta">12:57 · 2 张 · 本人</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 拍照 -->
+    <section class="screen" id="screen-capture">
+      <div class="topbar"><h2>衣物拍照</h2>
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><input placeholder="搜索条码 / 关键词"></div>
+      </div>
+      <div class="content" style="padding-top:16px">
+        <div class="capture-layout">
+          <div class="capture-main">
+            <div class="viewfinder">
+              <div class="grid-overlay"></div>
+              <div class="vf-badges"><span class="vf-badge">1920×1080</span><span class="vf-badge">连续对焦</span><span class="vf-badge">水印已开</span></div>
+              <div class="cam-msg"><span class="big">📷</span>摄像头预览区<br>扫码后自动进入拍摄状态</div>
+              <div class="vf-hint">空格 = 拍照 · 回车 = 保存全部</div>
+            </div>
+            <div class="capture-tools">
+              <div class="barcode"><input placeholder="扫衣物条形码，或手动输入后回车" value="XQY20261129001"></div>
+              <div class="brightness">亮度<input type="range" min="0" max="100" value="62"></div>
+              <button class="btn btn-primary" id="btnShoot">空格 拍照</button>
+              <button class="btn btn-ghost" id="btnClear">清空</button>
+            </div>
+          </div>
+          <div class="capture-side">
+            <div class="shot-queue">
+              <h3>本次拍摄</h3>
+              <div class="sub">同一分钟多张自动加序号</div>
+              <div class="shot-list" id="shotList">
+                <div class="empty"><span class="e">🗂️</span>扫一次码，空格连拍<br>右侧实时显示缩略图队列</div>
+              </div>
+              <div class="queue-actions"><button class="btn btn-ghost btn-block" id="btnSave">回车 保存全部 (0)</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 查询 -->
+    <section class="screen" id="screen-query">
+      <div class="topbar"><h2>记录查询</h2>
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><input placeholder="搜索条码 / 关键词"></div>
+      </div>
+      <div class="content">
+        <div class="card" style="margin-bottom:16px">
+          <div class="filter-bar" style="margin-bottom:0">
+            <div class="f"><label>条形码</label><input class="mono" placeholder="精确条码" value="XQY202611"></div>
+            <div class="f"><label>日期范围</label><input placeholder="2026-11-01 ~ 2026-11-29"></div>
+            <div class="f"><label>关键词</label><input placeholder="条码 / 备注 / 录入人"></div>
+            <div style="align-self:flex-end;display:flex;gap:8px"><button class="btn btn-ghost">重置</button><button class="btn btn-primary">查询</button></div>
+          </div>
+        </div>
+        <div class="result-bar">
+          <div class="count">共 <b>128</b> 条记录 · 第 <b>1</b>/13 页</div>
+          <div class="acts"><button class="btn btn-ghost btn-sm">☐ 全选本页</button><button class="btn btn-ghost btn-sm">⬇ 批量下载</button><button class="btn btn-danger btn-sm" disabled>🗑 批量删除</button></div>
+        </div>
+        <div class="grid">
+          <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261129001</div><div class="meta">14:32 · 3 张 · 本人</div></div></div>
+          <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261129002</div><div class="meta">14:05 · 2 张 · 张敏</div></div></div>
+          <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261129003</div><div class="meta">13:48 · 4 张 · 本人</div></div></div>
+          <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261128017</div><div class="meta">昨天 18:20 · 1 张 · 王强</div></div></div>
+          <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261128016</div><div class="meta">昨天 17:55 · 2 张 · 本人</div></div></div>
+          <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261128015</div><div class="meta">昨天 17:02 · 1 张 · 张敏</div></div></div>
+          <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261128014</div><div class="meta">昨天 16:40 · 3 张 · 本人</div></div></div>
+          <div class="photo-card"><div class="ph"><span class="no">1</span></div><div class="pm"><div class="bc">XQY20261128013</div><div class="meta">昨天 16:12 · 2 张 · 王强</div></div></div>
+        </div>
+        <div class="pager"><button class="pg" disabled>‹</button><button class="pg on">1</button><button class="pg">2</button><button class="pg">3</button><button class="pg">…</button><button class="pg">13</button><button class="pg">›</button></div>
+      </div>
+    </section>
+
+    <!-- 总览 -->
+    <section class="screen" id="screen-overview">
+      <div class="topbar"><h2>数据总览</h2>
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><input placeholder="搜索条码 / 关键词"></div>
+      </div>
+      <div class="content">
+        <div class="page-head"><div><h1>数据总览</h1><p>账号、存档与操作日志的整体情况</p></div></div>
+        <div class="ov-grid">
+          <div class="ov-card"><div class="lbl">账号总数</div><div class="val">24</div></div>
+          <div class="ov-card"><div class="lbl">启用中账号</div><div class="val">21</div></div>
+          <div class="ov-card"><div class="lbl">存档照片总数</div><div class="val">12,408</div></div>
+          <div class="ov-card"><div class="lbl">今日新增</div><div class="val">128</div></div>
+        </div>
+        <div class="two-col" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-title">四级角色构成</div>
+            <div class="role-bar"><i style="width:12%;background:var(--primary)"></i><i style="width:34%;background:#5BC0AE"></i><i style="width:42%;background:#A8D5CC"></i><i style="width:12%;background:#D8E4DE"></i></div>
+            <div class="legend"><span><i style="background:var(--primary)"></i>系统管理员 3</span><span><i style="background:#5BC0AE"></i>门店管理员 8</span><span><i style="background:#A8D5CC"></i>拍照账号 10</span><span><i style="background:#D8E4DE"></i>查询账号 3</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">最近操作日志</div>
+            <table>
+              <tr><th>时间</th><th>账号</th><th>操作</th><th>IP</th></tr>
+              <tr><td class="mono">14:32:08</td><td>李店员</td><td>新增存档照片</td><td class="mono">192.168.1.23</td></tr>
+              <tr><td class="mono">14:05:11</td><td>张敏</td><td>新增条码</td><td class="mono">192.168.1.18</td></tr>
+              <tr><td class="mono">13:48:02</td><td>王强</td><td>登录成功</td><td class="mono">192.168.1.31</td></tr>
+              <tr><td class="mono">13:21:45</td><td>李店员</td><td>批量下载照片</td><td class="mono">192.168.1.23</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  var screens = ['login','home','capture','query','overview'];
+  var shell = document.getElementById('shell');
+  function show(key){
+    screens.forEach(function(s){
+      var el = document.getElementById('screen-'+s);
+      if(!el) return;
+      el.classList.toggle('on', s === key);
+    });
+    // 侧栏高亮
+    document.querySelectorAll('.sidebar .nav-item').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-go') === key && key !== 'login');
+    });
+    shell.style.display = (key === 'login') ? 'none' : 'flex';
+    // 预览条高亮
+    document.querySelectorAll('.devbar [data-go]').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-go') === key);
+    });
+  }
+  document.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click', function(){ show(b.getAttribute('data-go')); });
+  });
+  document.getElementById('btnLogin').addEventListener('click', function(){ show('home'); });
+
+  // 主题切换
+  var tb = document.getElementById('themeBtn');
+  tb.addEventListener('click', function(){
+    var h = document.documentElement;
+    var d = h.getAttribute('data-theme') === 'dark';
+    h.setAttribute('data-theme', d ? 'light' : 'dark');
+    tb.textContent = d ? '深色' : '浅色';
+  });
+
+  // 拍照队列演示
+  var shotList = document.getElementById('shotList');
+  var n = 0;
+  function renderQueue(){
+    var empty = shotList.querySelector('.empty');
+    if(n === 0){
+      if(!empty) shotList.innerHTML = '<div class="empty"><span class="e">🗂️</span>扫一次码，空格连拍<br>右侧实时显示缩略图队列</div>';
+    } else {
+      if(empty) shotList.innerHTML = '';
+      var t = new Date().toTimeString().slice(0,5);
+      var it = document.createElement('div');
+      it.className = 'shot-item';
+      it.innerHTML = '<div class="th"></div><span class="no">'+n+'</span><span class="t">'+t+'</span><button class="x">✕</button>';
+      shotList.appendChild(it);
+    }
+    document.getElementById('btnSave').textContent = '回车 保存全部 ('+n+')';
+  }
+  document.getElementById('btnShoot').addEventListener('click', function(){ n++; renderQueue(); });
+  document.getElementById('btnClear').addEventListener('click', function(){ n=0; renderQueue(); });
+  document.getElementById('btnSave').addEventListener('click', function(){ n=0; renderQueue(); });
+  shotList.addEventListener('click', function(e){
+    if(e.target.classList.contains('x')){ e.target.parentNode.remove(); n--; renderQueue(); }
+  });
+
+  show('home');
+})();
+</script>
+</body>
+</html>

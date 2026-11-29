@@ -1,8 +1,8 @@
-/* ============ 星期衣精致洗衣衣物照片系统 · 全局样式（v1.2.0 B端后台规范翻新） ============ */
-/* 设计体系：极客蓝 × 纸白（对齐 B 端后台设计规范）。
-   圆角规则：卡片 8 / 控件（按钮·输入）6 / 小控件 4 / 徽标 pill / 大容器（登录卡）12。
+/* ============ 星期衣精致洗衣衣物照片系统 · 全局样式（v2.0.0 · UI v3 黛青 × 暖纸） ============ */
+/* 设计体系：黛青 × 暖纸（规范来源 docs/ui-v3/design-spec.md）。
+   圆角规则：卡片 12 / 控件（按钮·输入）8 / 照片缩略图 6 / 徽标 pill / 弹层 16。
    动效规则：统一过渡曲线 var(--ease)，170ms；尊重 prefers-reduced-motion。
-   8pt 栅格：间距使用 8 / 12 / 16 / 24。 */
+   间距：8pt 栅格，8 / 12 / 16 / 24。 */
 
 * {
   margin: 0;
@@ -11,78 +11,79 @@
 }
 
 :root {
-  /* ===== 设计体系 v2 · 靛蓝 Indigo =====
-     规范来源：docs/ui-design-system-v2.md
+  /* ===== 设计体系 v3 · 黛青 × 暖纸（v2.0.0） =====
+     规范来源：docs/ui-v3/design-spec.md
      所有正文级文字对比度 ≥ 4.5:1（WCAG AA），门店混合光环境下可读。 */
 
-  /* 品牌靛蓝阶（映射既有 brand-*，避免逐个改调用点） */
-  --brand-50: #eef1fe;
-  --brand-100: #eef1fe;
-  --brand-200: #c7d0fa;
-  --brand-300: #9aadf6;
-  --brand-400: #6d87ef;
-  --brand-500: #3557e0;
-  --brand-600: #2c49c4;
-  --brand-700: #243ca3;
-  --brand-800: #1c2f7f;
-  --brand-900: #131f52;
+  /* 品牌黛青阶（映射既有 brand-*，避免逐个改调用点） */
+  --brand-50: #e6f2f0;
+  --brand-100: #d3eae4;
+  --brand-200: #a9d5cc;
+  --brand-300: #7bbfb0;
+  --brand-400: #4aa994;
+  --brand-500: #0f766e;
+  --brand-600: #115e59;
+  --brand-700: #134e4a;
+  --brand-800: #103d38;
+  --brand-900: #0b2e2a;
 
   /* 语义色（一律「底色 + 边框 + 文字色」三件套，色块不单独承载含义） */
-  --primary: #3557e0;        /* 白字 5.9:1 */
-  --primary-dark: #2c49c4;   /* hover */
-  --primary-darker: #243ca3; /* active */
-  --primary-soft: #eef1fe;
-  --primary-softer: #f7f9ff;
-  --primary-ring: rgba(53, 87, 224, 0.2);
-  --accent-orange: #b26a00;
+  --primary: #0f766e;        /* 白字 5.6:1 */
+  --primary-dark: #115e59;   /* hover */
+  --primary-darker: #134e4a; /* active */
+  --primary-soft: #e6f2f0;
+  --primary-softer: #f2f8f6;
+  --primary-ring: rgba(15, 118, 110, 0.22);
+  --accent-orange: #c2760b;
   --accent-cyan: #0e7490;
-  --danger: #c8382f;         /* 白字 5.2:1 */
-  --danger-dark: #a32b23;
-  --danger-soft: #fdecea;
-  --danger-line: #f0c6c2;
-  --success: #1a7f5a;        /* 白字 5.0:1 */
-  --success-dark: #12603f;
-  --success-soft: #e7f5ef;
-  --warning: #b26a00;
-  --warning-dark: #8a5200;   /* 白底 6.4:1 */
-  --warning-soft: #fff6e6;
+  --danger: #dc2626;         /* 白字 4.9:1 */
+  --danger-dark: #b4231e;
+  --danger-soft: #fdeaea;
+  --danger-line: #f3c1c1;
+  --success: #16a34a;
+  --success-dark: #147a3b;
+  --success-soft: #e6f5ec;
+  --warning: #d97706;
+  --warning-dark: #9a5b06;   /* 白底 5.0:1 */
+  --warning-soft: #fdf3e3;
   --warning-line: #f0d9a8;
-  --gold: #b26a00;
-  --gold-deep: #8a5200;
+  --gold: #b8860b;
+  --gold-deep: #8a5b06;
 
-  /* 中性（页面底 #F4F6F8 · 卡片白 · 描边 #E9EDF1） */
-  --bg: #f4f6f8;
+  /* 中性（页面底 #F5F3EE · 卡片白 · 描边 #E8E4DB） */
+  --bg: #f5f3ee;
   --card: #ffffff;
-  --border: #e9edf1;
-  --border-strong: #b9c2cc;
-  --divider: #f4f6f8;
-  --text: #15191f;        /* ≈16:1 */
-  --text-sub: #4c5563;    /* ≈8:1  */
-  --text-faint: #68727f;  /* 4.9:1 */
-  --text-disabled: #9aa3af;
+  --border: #e8e4db;
+  --border-strong: #c9c2b4;
+  --divider: #f0ede6;
+  --text: #202423;        /* ≈15:1 */
+  --text-sub: #4a514e;    /* ≈7.8:1 */
+  --text-faint: #6e7671;  /* 4.6:1 */
+  --text-disabled: #a8afaa;
 
-  /* 侧栏（白底 · 右 1px 分隔） */
-  --sidebar: #ffffff;
-  --sidebar-deep: #ffffff;
-  --sidebar-ink: #4c5563;
-  --sidebar-dim: #8a95a3;
-  --sidebar-line: #e9edf1;
-  --sidebar-hover: #f4f6f8;
-  --sidebar-active: #eef1fe;
-  --sidebar-border: #e9edf1;
+  /* 侧栏（深黛青底 · 品牌锚点） */
+  --sidebar: #0c3b33;
+  --sidebar-deep: #092e28;
+  --sidebar-ink: #e4efeb;
+  --sidebar-dim: #8fb3aa;
+  --sidebar-line: rgba(255, 255, 255, 0.08);
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active: rgba(255, 255, 255, 0.10);
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-accent: #7de3d4;
 
   /* 阴影：克制四级。静态卡片一律无阴影，靠 1px 描边分层 */
-  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06);
-  --shadow-2: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-3: 0 4px 12px rgba(16, 24, 40, 0.1);
-  --shadow-4: 0 12px 32px rgba(16, 24, 40, 0.14);
+  --shadow-1: 0 1px 2px rgba(31, 32, 27, 0.05);
+  --shadow-2: 0 1px 3px rgba(31, 32, 27, 0.07), 0 1px 2px rgba(31, 32, 27, 0.04);
+  --shadow-3: 0 4px 12px rgba(31, 32, 27, 0.10);
+  --shadow-4: 0 12px 32px rgba(31, 32, 27, 0.14);
 
-  /* 圆角：控件 8 · 卡片 12 · 弹层 16 · 标签 999 · 照片缩略图 4 */
+  /* 圆角：控件 8 · 卡片 12 · 弹层 16 · 标签 999 · 照片缩略图 6 */
   --r-control: 8px;
   --r-card: 12px;
   --r-dialog: 16px;
   --r-pill: 999px;
-  --r-thumb: 4px;
+  --r-thumb: 6px;
 
   /* 间距刻度：2 4 6 8 12 16 20 24 32 40 48 64 */
   --sp-1: 4px;
@@ -97,12 +98,10 @@
   --font-mono: "JetBrains Mono", "Roboto Mono", Consolas, "SFMono-Regular", monospace;
 
   /* 登录 / 首次配置页背景（暗色下整页不再发白）。
-     注意：冷光晕必须写显式 rgba(22,93,255,0.16)，不能用 var(--primary-ring)——
-     后者是 rgba(53,87,224,0.2)，会把浅色模式背景的冷光晕从 0.16 漂到 0.20、蓝色发灰，
-     造成「视觉零变化」的承诺落空。暗色分支另设更低透明度（深底上光晕过强会整体发灰）。 */
-  --auth-glow-warm: rgba(255, 125, 0, 0.1);
-  --auth-glow-cool: rgba(22, 93, 255, 0.16);
-  --auth-base: linear-gradient(142deg, #eef4ff 0%, #dfe9ff 48%, #eaf0fb 100%);
+     冷光晕写显式 rgba(15,118,110,0.16)（黛青），暗色分支另设更低透明度。 */
+  --auth-glow-warm: rgba(255, 150, 40, 0.10);
+  --auth-glow-cool: rgba(15, 118, 110, 0.16);
+  --auth-base: linear-gradient(142deg, #f4f1ea 0%, #e8f0ec 52%, #edf1ec 100%);
   --auth-bg:
     radial-gradient(720px 380px at 82% 8%, var(--auth-glow-warm), transparent 62%),
     radial-gradient(860px 520px at 12% 92%, var(--auth-glow-cool), transparent 66%),
@@ -116,22 +115,22 @@
 /* ===== 深色模式 · 不是浅色的反相 =====
    启动方式：<html data-theme="dark">，或 data-theme="system" 跟随系统 */
 [data-theme="dark"] {
-  --bg: #0f1216;
-  --card: #171b21;
-  --border: #2a313b;
-  --border-strong: #3b4552;
-  --divider: #1e232b;
-  --text: #e8ecf1;
-  --text-sub: #a2acba;
-  --text-faint: #8a95a3;
-  --text-disabled: #5c6672;
+  --bg: #101413;
+  --card: #161b19;
+  --border: #2a322f;
+  --border-strong: #3a4541;
+  --divider: #1d2421;
+  --text: #e8eeeb;
+  --text-sub: #a9b4af;
+  --text-faint: #7e8b85;
+  --text-disabled: #5a6660;
 
-  --primary: #7c93ff;       /* 深色下提亮一档，6.2:1 */
-  --primary-dark: #96a9ff;
-  --primary-darker: #adbaff;
-  --primary-soft: #1e2748;
-  --primary-softer: #172038;
-  --primary-ring: rgba(124, 147, 255, 0.28);
+  --primary: #2dd4bf;       /* 深色下提亮一档，6.1:1 */
+  --primary-dark: #5eead4;
+  --primary-darker: #99f6e4;
+  --primary-soft: #14302c;
+  --primary-softer: #0f2623;
+  --primary-ring: rgba(45, 212, 191, 0.28);
   --accent-orange: #f0b429;
   --accent-cyan: #4cc4d6;
   --danger: #ff7a6b;
@@ -140,7 +139,7 @@
   --danger-line: #553330;
   --success: #4ade9e;
   --success-dark: #6ee7b7;
-  --success-soft: #16302a;
+  --success-soft: #14302a;
   --warning: #f0b429;
   --warning-dark: #fbbf24;
   --warning-soft: #2f2716;
@@ -148,14 +147,15 @@
   --gold: #f0b429;
   --gold-deep: #fbbf24;
 
-  --sidebar: #12161b;
-  --sidebar-deep: #12161b;
-  --sidebar-ink: #a2acba;
-  --sidebar-dim: #6e7887;
-  --sidebar-line: #242b34;
-  --sidebar-hover: #1e232b;
-  --sidebar-active: #1e2748;
-  --sidebar-border: #242b34;
+  --sidebar: #0a2a25;
+  --sidebar-deep: #07211d;
+  --sidebar-ink: #d9e8e3;
+  --sidebar-dim: #7ba89e;
+  --sidebar-line: rgba(255, 255, 255, 0.07);
+  --sidebar-hover: rgba(255, 255, 255, 0.05);
+  --sidebar-active: rgba(45, 212, 191, 0.14);
+  --sidebar-border: rgba(255, 255, 255, 0.07);
+  --sidebar-accent: #5eead4;
 
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-2: 0 1px 3px rgba(0, 0, 0, 0.5);
@@ -163,9 +163,9 @@
   --shadow-4: 0 12px 32px rgba(0, 0, 0, 0.6);
 
   /* 登录 / 配置页背景：深色底 + 光晕透明度下调（沿用浅色同款光晕会发灰） */
-  --auth-glow-warm: rgba(255, 125, 0, 0.05);
-  --auth-glow-cool: rgba(124, 147, 255, 0.1);
-  --auth-base: linear-gradient(142deg, #12161c 0%, #171d26 48%, #141a22 100%);
+  --auth-glow-warm: rgba(255, 150, 40, 0.05);
+  --auth-glow-cool: rgba(45, 212, 191, 0.10);
+  --auth-base: linear-gradient(142deg, #0e1412 0%, #10201d 52%, #0e1916 100%);
 
   color-scheme: dark;
 }
@@ -188,7 +188,7 @@ body {
 }
 
 ::selection {
-  background: rgba(22, 93, 255, 0.18);
+  background: rgba(15, 118, 110, 0.18);
 }
 
 /* 滚动条：与纸白主题一致 */
@@ -289,12 +289,12 @@ body {
 .btn-primary {
   background: var(--primary);
   color: #fff;
-  box-shadow: 0 1px 2px rgba(14, 79, 217, 0.18);
+  box-shadow: 0 1px 2px rgba(15, 118, 110, 0.18);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--primary-dark);
-  box-shadow: 0 3px 10px rgba(14, 79, 217, 0.22);
+  box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22);
 }
 
 .btn-ghost {
@@ -634,7 +634,7 @@ textarea {
 .login-revoked {
   margin-top: 14px;
   padding: 11px 13px;
-  border: 1px solid #d4e8ff;
+  border: 1px solid var(--brand-200);
   border-left: 4px solid var(--brand-500);
   border-radius: 6px;
   background: var(--brand-50);
@@ -920,13 +920,13 @@ textarea {
 .brand-name {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text);
+  color: #ffffff;
   letter-spacing: 0.3px;
 }
 
 .brand-sub {
   font-size: 11px;
-  color: var(--text-faint);
+  color: var(--sidebar-dim);
   margin-top: 2px;
 }
 
@@ -953,7 +953,7 @@ textarea {
 
 .nav-item:hover {
   background: var(--sidebar-hover);
-  color: var(--text);
+  color: var(--sidebar-ink);
 }
 
 .nav-item:focus-visible {
@@ -963,7 +963,7 @@ textarea {
 
 .nav-item.active {
   background: var(--sidebar-active);
-  color: var(--primary);
+  color: #ffffff;
   font-weight: 600;
 }
 
@@ -975,7 +975,7 @@ textarea {
   bottom: 9px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--primary);
+  background: var(--sidebar-accent);
 }
 
 .nav-icon {
@@ -985,7 +985,7 @@ textarea {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--text-faint);
+  color: var(--sidebar-dim);
   font-size: 16px;
 }
 
@@ -1000,11 +1000,11 @@ textarea {
 }
 
 .nav-item:hover .nav-icon {
-  color: var(--text-sub);
+  color: var(--sidebar-ink);
 }
 
 .nav-item.active .nav-icon {
-  color: var(--primary);
+  color: var(--sidebar-accent);
 }
 
 .sidebar-foot {
@@ -1035,25 +1035,25 @@ textarea {
 
 .user-name {
   font-size: 14px;
-  color: var(--text);
+  color: #ffffff;
   font-weight: 600;
 }
 
 .user-role {
   font-size: 12px;
-  color: var(--text-faint);
+  color: var(--sidebar-dim);
 }
 
 .sidebar-foot .btn-ghost {
-  background: var(--card);
-  border-color: var(--border);
-  color: var(--text-sub);
+  background: var(--sidebar-hover);
+  border-color: var(--sidebar-line);
+  color: var(--sidebar-ink);
 }
 
 .sidebar-foot .btn-ghost:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: var(--primary-softer);
+  border-color: var(--sidebar-accent);
+  color: #ffffff;
+  background: var(--sidebar-active);
 }
 
 .main {
@@ -1131,7 +1131,7 @@ textarea {
 .stat-card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-card);
   padding: 18px 20px;
   box-shadow: var(--shadow-1);
 }
@@ -1161,7 +1161,7 @@ textarea {
 .quick-card {
   border: 1px solid var(--border);
   background: var(--card);
-  border-radius: 8px;
+  border-radius: var(--r-card);
   padding: 22px;
   text-align: left;
   cursor: pointer;
@@ -1217,10 +1217,11 @@ textarea {
   }
 }
 
-/* 取景区保持深色：相机画面需要暗环境衬托 */
+/* 取景区保持深色：相机画面需要暗环境衬托；外圈加黛青描边作为品牌锚点 */
 .camera-box {
   background: #14161a;
-  border-radius: 8px;
+  border: 1px solid var(--primary);
+  border-radius: var(--r-card);
   overflow: hidden;
   width: 100%;
   /* 比例来源改为摄像头真实分辨率：由 renderer.js 在 loadedmetadata 时写入 --cam-ar
@@ -1367,7 +1368,7 @@ textarea {
 .record-card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-thumb);
   overflow: hidden;
   cursor: pointer;
   transition: border-color 0.17s var(--ease), box-shadow 0.17s var(--ease),
@@ -2157,7 +2158,7 @@ tr:hover td {
   margin-bottom: 16px;
   padding: 10px 14px;
   background: var(--primary-softer);
-  border: 1px solid #d4e8ff;
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
@@ -2585,13 +2586,13 @@ textarea:focus-visible,
 }
 
 .tag-owner {
-  background: #e6f4f8;
-  color: #0e7490;
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 [data-theme="dark"] .tag-owner {
-  background: #132b33;
-  color: #7dd3e0;
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 /* ---------- 曝光辅助徽标（黑色衣物过曝防护）----------
@@ -2691,7 +2692,7 @@ textarea:focus-visible,
 
 .nav-item.active {
   background: var(--sidebar-active);
-  color: var(--primary);
+  color: #ffffff;
   font-weight: 500;
 }
 
@@ -2731,7 +2732,7 @@ textarea:focus-visible,
 
 .sidebar-collapse:hover {
   background: var(--sidebar-hover);
-  color: var(--text-sub);
+  color: var(--sidebar-ink);
 }
 
 /* ---------- 顶栏 64px（页面标题 · 全局 search · 状态 · 用户） ---------- */
