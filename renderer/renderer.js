@@ -1627,20 +1627,29 @@ const CapturePage = {
       if (!cap || !cap.supported) return; // 设备不支持亮度能力 -> 直接跳过
       const v = videoEl.value;
       if (!v || !v.videoWidth) return;
-      // 复用黑帧检测：瞬态黑帧下均值不可信，跳过本次校准
-      if (controller.isBlackFrame && controller.isBlackFrame(v)) return;
-      const samples = sampleFrame(v, 64);
-      if (!samples || !samples.length) return;
-      let sum = 0;
-      for (let i = 0; i < samples.length; i++) sum += samples[i];
-      const meanLuma = sum / samples.length;
-      const st = controller.getBrightnessState();
       calibrating = true;
       try {
+        // 多帧平均：单帧受自动曝光/对焦脉冲瞬态影响不可信，连采 3 帧（间隔 80ms）取整体均值，
+        // 抵消瞬时噪声，避免「一次采样撞上黑帧/曝光过渡帧」就大幅调光。
+        let sum = 0;
+        let n = 0;
+        for (let i = 0; i < 3; i++) {
+          if (i > 0) await new Promise((r) => setTimeout(r, 80));
+          // 复用黑帧检测：瞬态黑帧下均值不可信，跳过本次校准
+          if (controller.isBlackFrame && controller.isBlackFrame(v)) return;
+          const samples = sampleFrame(v, 64);
+          if (samples && samples.length) {
+            for (let k = 0; k < samples.length; k++) sum += samples[k];
+            n += samples.length;
+          }
+        }
+        if (!n) return;
+        const meanLuma = sum / n;
+        const st = controller.getBrightnessState();
         const target = window.CameraController
           ? window.CameraController.calibrateBrightness(meanLuma, cap, st.effective)
           : st.effective;
-        if (target === st.effective) return; // 已在目标附近，无需调整
+        if (target === st.effective) return; // 已在目标附近或场景过暗/过亮，无需调整
         const r = await controller.setBrightness(target, { persist: false });
         if (r && typeof r.value === 'number') brightnessValue.value = r.value;
       } catch (e) {
@@ -1681,7 +1690,10 @@ const CapturePage = {
       } catch (e2) { /* 忽略 */ }
     }
 
-    // 黑帧采样：把画面中心 size×size 画到离屏 canvas 取灰度样本（不改动出图链路）
+    // 黑帧采样：把整帧缩到 size×size 离屏 canvas 取灰度样本（不改动出图链路）。
+    // 为什么采整帧而非中心：黑衣服占满中心时，中心 64×64 全是暗像素（均值低、方差小），
+    // 会被误判成「镜头遮挡/画面全黑」；整帧采样能纳入背景/参照的亮区，方差随之升高，
+    // 从而把「拍黑衣服」与「真全黑」区分开（亮度校准也改用整帧均值，更稳）。
     function sampleFrame(video, size) {
       try {
         const vw = video.videoWidth;
@@ -1692,7 +1704,7 @@ const CapturePage = {
         canvas.width = side;
         canvas.height = side;
         const ctx = canvas.getContext('2d');
-        ctx.drawImage(video, Math.floor((vw - side) / 2), Math.floor((vh - side) / 2), side, side, 0, 0, side, side);
+        ctx.drawImage(video, 0, 0, vw, vh, 0, 0, side, side);
         return window.CameraController
           ? window.CameraController.sampleCenterGray(ctx.getImageData(0, 0, side, side), side)
           : null;
@@ -5351,7 +5363,7 @@ const AdminSystemPage = {
         </div>
 
         <p class="setup-desc" style="margin-top:14px;padding:10px 12px;background:#f0f7ff;border:1px solid #cfe2f7;border-radius:8px">
-          📥 使用方法：把安装包（文件名需含版本号，如 xingqiyi-laundry-photo-setup-2.0.0.exe）放入软件安装目录下的「软件更新」文件夹 →
+          📥 使用方法：把安装包（文件名需含版本号，如 xingqiyi-laundry-photo-setup-2.0.1.exe）放入软件安装目录下的「软件更新」文件夹 →
           在上方列表选中它 → 点「开启强制推送」。客户端下次登录时会自动从服务器下载该安装包，
           下载完成后弹窗提示店员双击安装；版本号不高于客户端当前版本的不会触发。
         </p>
@@ -6026,13 +6038,6 @@ const Shell = {
   template: `
     <div class="shell">
       <aside class="sidebar" :class="{ collapsed: collapsed }">
-        <div class="brand">
-          <img class="logo-brand" src="./assets/logo.png" alt="星期衣" />
-          <div v-show="!collapsed">
-            <div class="brand-name">星期衣精致洗衣</div>
-            <div class="brand-sub">衣物照片系统 · {{ isAdmin ? '管理端' : (isStoreAdmin ? '门店管理' : '客户端') }}</div>
-          </div>
-        </div>
         <nav class="nav">
           <template v-for="g in navGroups" :key="g.name">
             <div class="nav-group-label" v-show="!collapsed">{{ g.name }}</div>
@@ -6257,9 +6262,35 @@ const app = createApp({
       confirmState.open || updateModal.value || forceModal.value ? '' : null
     );
 
+    // ---------- 无边框自绘标题栏：窗口控制（最小化 / 最大化切换 / 关闭） ----------
+    const maximized = Vue.ref(false);
+    let removeMaximizedListener = null;
+    if (window.api && window.api.windowIsMaximized) {
+      window.api.windowIsMaximized().then((r) => {
+        if (r && r.ok) maximized.value = !!r.maximized;
+      });
+      if (window.api.onMaximizedChange) {
+        removeMaximizedListener = window.api.onMaximizedChange((v) => {
+          maximized.value = !!v;
+        });
+      }
+    }
+    function winMinimize() {
+      if (window.api && window.api.windowMinimize) window.api.windowMinimize();
+    }
+    async function winToggleMaximize() {
+      if (!window.api || !window.api.windowToggleMaximize) return;
+      const r = await window.api.windowToggleMaximize();
+      if (r && r.ok) maximized.value = !!r.maximized;
+    }
+    function winClose() {
+      if (window.api && window.api.windowClose) window.api.windowClose();
+    }
+
     Vue.onUnmounted(() => {
       if (removeForceListener) removeForceListener();
       if (removeRevokedListener) removeRevokedListener();
+      if (removeMaximizedListener) removeMaximizedListener();
     });
 
     async function runInstaller() {
@@ -6294,11 +6325,31 @@ const app = createApp({
       onSetupDone, onServerSaved, onLogin, onLogout,
       openUpdateModal, closeUpdateNotice, openReleasePage, downloadNow, cancelDownload,
       forceModal, installing, runInstaller, openInstallerFolder, fmtSize,
-      revokedMsg, bgInert
+      revokedMsg, bgInert,
+      maximized, winMinimize, winToggleMaximize, winClose
     };
   },
   template: `
     <div style="height:100%;display:flex;flex-direction:column">
+      <div class="titlebar">
+        <div class="titlebar-brand">
+          <span class="titlebar-logo">🧺</span>
+          <span class="titlebar-name">星期衣精致洗衣 · 衣物照片系统</span>
+        </div>
+        <div class="titlebar-spacer"></div>
+        <div class="titlebar-controls">
+          <button class="titlebar-btn" type="button" title="最小化" @click="winMinimize">
+            <svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="titlebar-btn" type="button" :title="maximized ? '还原' : '最大化'" @click="winToggleMaximize">
+            <svg v-if="maximized" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M4 2.5H2.5V4"/><path d="M8 2.5h1.5V4"/><path d="M8 9.5h1.5V8"/><path d="M4 9.5H2.5V8"/></svg>
+            <svg v-else viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg>
+          </button>
+          <button class="titlebar-btn titlebar-close" type="button" title="关闭" @click="winClose">
+            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>
+          </button>
+        </div>
+      </div>
       <div v-if="updateNotice" class="update-banner">
         <span>
           🔔 发现新版本 <b>v{{ updateNotice.latestVersion }}</b>（当前 v{{ updateNotice.currentVersion }}），点击查看更新内容与一键下载。

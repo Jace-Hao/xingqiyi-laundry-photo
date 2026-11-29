@@ -208,5 +208,17 @@ contextBridge.exposeInMainWorld('api', {
     const fn = (_e, p) => cb(p);
     ipcRenderer.on('app:windowState', fn);
     return () => ipcRenderer.removeListener('app:windowState', fn);
+  },
+
+  // ---------- 无边框窗口控制（自绘标题栏按钮用，本机直连不转发） ----------
+  windowMinimize: () => ipcRenderer.invoke('window:minimize'),
+  windowToggleMaximize: () => ipcRenderer.invoke('window:toggleMaximize'),
+  windowClose: () => ipcRenderer.invoke('window:close'),
+  windowIsMaximized: () => ipcRenderer.invoke('window:isMaximized'),
+  onMaximizedChange: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const fn = (_e, p) => cb(p && !!p.maximized);
+    ipcRenderer.on('app:maximized', fn);
+    return () => ipcRenderer.removeListener('app:maximized', fn);
   }
 });

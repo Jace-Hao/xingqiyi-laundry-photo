@@ -1976,6 +1976,20 @@ function pushWindowState(reason) {
   }
 }
 
+/**
+ * 广播窗口「最大化/还原」状态：无边框自绘标题栏的「最大化/还原」按钮需要据此
+ * 切换图标（□ ↔ ❐）。纯广播，任何异常都吞掉。
+ */
+function pushMaximizedState() {
+  try {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (!mainWindow.webContents || mainWindow.webContents.isDestroyed()) return;
+    mainWindow.webContents.send('app:maximized', { maximized: !!mainWindow.isMaximized() });
+  } catch (e) {
+    /* 忽略 */
+  }
+}
+
 function createWindow() {
   const winState = loadWindowState();
   // 一次性消费：仅自启后创建的第一个窗口静默驻留，之后的窗口重建都正常显示
@@ -1991,7 +2005,10 @@ function createWindow() {
     minHeight: 680,
     title: '星期衣精致洗衣衣物照片系统',
     icon: path.join(RENDERER_DIR, 'assets', 'logo.png'),
-    backgroundColor: '#f2f6fc',
+    // 无边框：标题栏由渲染层自绘（与 UI 黛青主题一致），窗口控制按钮嵌入 UI。
+    // 最小化/最大化/关闭经 window:* IPC 由渲染层按钮触发。
+    frame: false,
+    backgroundColor: '#0c3b33',
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -2046,11 +2063,12 @@ function createWindow() {
     }
   });
 
-  // 记录用户手动调整的窗口状态；最大化/还原状态变化即时落盘
+  // 记录用户手动调整的窗口状态；最大化/还原状态变化即时落盘，
+  // 并广播给渲染层，让自绘标题栏的「最大化/还原」按钮同步切换图标。
   mainWindow.on('resize', scheduleSaveWindowState);
   mainWindow.on('move', scheduleSaveWindowState);
-  mainWindow.on('maximize', saveWindowState);
-  mainWindow.on('unmaximize', saveWindowState);
+  mainWindow.on('maximize', () => { saveWindowState(); pushMaximizedState(); });
+  mainWindow.on('unmaximize', () => { saveWindowState(); pushMaximizedState(); });
 
   mainWindow.webContents.on('console-message', (_e, _level, message) => {
     console.log('[renderer] ' + message);
@@ -2335,6 +2353,28 @@ app.whenReady().then(async () => {
   store.ensureSeedData();
   // 把旧位置（系统下载目录 / 用户数据目录）里的历史安装包搬进统一的「软件更新」文件夹
   migrateLegacyUpdateDirs();
+
+  // ---------- 无边框窗口控制 IPC（自绘标题栏按钮用） ----------
+  // 关闭走 mainWindow.close()（而非 app.quit()），这样仍会触发 before-quit 的
+  // 停自动清理 / 冲刷日志 / 关服务等收尾流程；服务端托盘常驻语义由 close 事件决定。
+  ipcMain.handle('window:minimize', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.minimize();
+    return { ok: true };
+  });
+  ipcMain.handle('window:toggleMaximize', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return { ok: true, maximized: false };
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    else mainWindow.maximize();
+    return { ok: true, maximized: mainWindow.isMaximized() };
+  });
+  ipcMain.handle('window:close', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.close();
+    return { ok: true };
+  });
+  ipcMain.handle('window:isMaximized', () => {
+    return { ok: true, maximized: !!(mainWindow && !mainWindow.isDestroyed() && mainWindow.isMaximized()) };
+  });
+
   Menu.setApplicationMenu(null);
 
   // 摄像头日志初始化（建目录 + 清理 7 天前历史）。失败由模块内部静默停用，

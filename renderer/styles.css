@@ -236,6 +236,80 @@ body {
   }
 }
 
+/* ---------- 无边框自绘标题栏（窗口控制嵌入 UI） ---------- */
+/* 标题栏整体是窗口拖拽区（-webkit-app-region: drag）；按钮必须 no-drag，
+   否则点击会被拖拽拦截。配色走 --sidebar（深黛青），与侧边栏连成统一品牌框。 */
+.titlebar {
+  height: 40px;
+  flex: 0 0 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 12px;
+  background: var(--sidebar);
+  color: #fff;
+  border-bottom: 1px solid var(--sidebar-line);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.titlebar-logo {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-darker));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+.titlebar-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.titlebar-spacer {
+  flex: 1;
+}
+.titlebar-controls {
+  display: flex;
+  align-self: stretch;
+  -webkit-app-region: no-drag;
+}
+.titlebar-btn {
+  width: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--sidebar-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+.titlebar-btn:hover {
+  background: var(--sidebar-hover);
+  color: #fff;
+}
+.titlebar-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--primary-ring);
+}
+.titlebar-btn.titlebar-close:hover {
+  background: #e81123;
+  color: #fff;
+}
+
 /* ---------- 通用 ---------- */
 .card {
   background: var(--card);

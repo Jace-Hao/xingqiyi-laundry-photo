@@ -78,14 +78,65 @@ function createStore({ dataDir, defaultPhotoDir, updateDir, appVersion = '0.0.0'
     fs.renameSync(tmp, file);
   }
 
-  const loadUsers = () => readJson(USERS_FILE, []);
-  const saveUsers = (u) => writeJson(USERS_FILE, u);
-  const loadRecords = () => readJson(RECORDS_FILE, []);
-  const saveRecords = (r) => writeJson(RECORDS_FILE, r);
-  const loadLogs = () => readJson(LOGS_FILE, []);
-  const saveLogs = (l) => writeJson(LOGS_FILE, l);
-  const loadSessions = () => readJson(SESSIONS_FILE, []);
-  const saveSessions = (s) => writeJson(SESSIONS_FILE, s);
+  // ---------- 内存缓存（文件指纹失效检测） ----------
+  // 背景：records.json / logs.json 随数据量增长，每次操作都 readFileSync + JSON.parse
+  // 整文件（O(N)）会随库变大而明显卡顿。这里缓存解析结果，只有文件被外部改写
+  // （mtimeNs 纳秒 + size 双指纹变化）才重新读取——正常操作 O(1)，同时不破坏
+  // 「外部直接改文件能生效」的既有契约（verify-store.js 依赖直接写文件后 store 能读到）。
+  // 用 mtimeNs（BigInt 纳秒）而非 mtimeMs（double 毫秒）：double 舍入会导致极短间隔的
+  // 两次写落在同一值上、漏判外部改写；size 兜底捕获「内容长度变化但时间戳偶同」的边界。
+  function makeCachedFile(file, fallback) {
+    let cache = null;
+    let fingerprint = null; // { mtimeNs: bigint, size: number } | null
+    function statFingerprint() {
+      const st = fs.statSync(file, { bigint: true });
+      return { mtimeNs: st.mtimeNs, size: Number(st.size) };
+    }
+    function sameFingerprint(a, b) {
+      return !!a && !!b && a.mtimeNs === b.mtimeNs && a.size === b.size;
+    }
+    return {
+      load() {
+        try {
+          const fp = statFingerprint();
+          if (cache === null || !sameFingerprint(fingerprint, fp)) {
+            cache = JSON.parse(fs.readFileSync(file, 'utf8'));
+            fingerprint = fp;
+          }
+        } catch (e) {
+          if (cache === null) {
+            cache = fallback;
+            fingerprint = null;
+          }
+        }
+        return cache;
+      },
+      save(data) {
+        cache = data;
+        fingerprint = null; // 写失败时保守置 null，下次 load 重读，保证 cache 与文件一致
+        writeJson(file, data);
+        try {
+          fingerprint = statFingerprint();
+        } catch (e) {
+          fingerprint = null;
+        }
+      }
+    };
+  }
+
+  const usersFile = makeCachedFile(USERS_FILE, []);
+  const recordsFile = makeCachedFile(RECORDS_FILE, []);
+  const logsFile = makeCachedFile(LOGS_FILE, []);
+  const sessionsFile = makeCachedFile(SESSIONS_FILE, []);
+
+  const loadUsers = () => usersFile.load();
+  const saveUsers = (u) => usersFile.save(u);
+  const loadRecords = () => recordsFile.load();
+  const saveRecords = (r) => recordsFile.save(r);
+  const loadLogs = () => logsFile.load();
+  const saveLogs = (l) => logsFile.save(l);
+  const loadSessions = () => sessionsFile.load();
+  const saveSessions = (s) => sessionsFile.save(s);
 
   // ---------- 配置 ----------
   const DEFAULT_CONFIG = () => ({
@@ -257,10 +308,14 @@ function createStore({ dataDir, defaultPhotoDir, updateDir, appVersion = '0.0.0'
   }
 
   // ---------- 操作日志 ----------
+  // 日志上限：logs.json 随每次操作无限增长，是「库越大越卡」的主因之一（appendLog 每次整文件落盘）。
+  // 保留最近 MAX_LOGS 条（超出裁掉最旧的），把落盘成本压到一个有界值，审计仍覆盖长期运行。
+  const MAX_LOGS = 50000;
   function appendLog(entry) {
     const logs = loadLogs();
     // 来源 IP：网络请求取客户端地址，本机操作为 127.0.0.1
     logs.push({ id: uid(), time: now(), ip: currentRequestIp(), ...entry });
+    if (logs.length > MAX_LOGS) logs.splice(0, logs.length - MAX_LOGS);
     saveLogs(logs);
   }
 
