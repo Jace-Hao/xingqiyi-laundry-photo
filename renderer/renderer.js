@@ -1547,6 +1547,21 @@ const CapturePage = {
     const cameraError = Vue.ref('');
     const resolution = Vue.ref('');
     const shots = Vue.ref([]); // 待保存的照片队列（dataURL）
+    const shotQueueEl = Vue.ref(null); // 缩略图队列容器（用于新增照片后自动滚到底部）
+    // 新增照片后自动滚到底部：仅「新增」时滚动，删除/清空不滚。
+    // flush:'post' 保证在 DOM 更新（新缩略图已插入）后再读 scrollHeight，否则取到的是旧高度。
+    Vue.watch(
+      () => shots.value.length,
+      (len, oldLen) => {
+        if (len > (oldLen || 0)) {
+          Vue.nextTick(() => {
+            const el = shotQueueEl.value;
+            if (el) el.scrollTop = el.scrollHeight;
+          });
+        }
+      },
+      { flush: 'post' }
+    );
     const barcode = Vue.ref('');
     const note = Vue.ref('');
     const saving = Vue.ref(false);
@@ -2572,7 +2587,7 @@ const CapturePage = {
     };
   },
   template: `
-    <div>
+    <div class="capture-page">
       <div class="page-head">
         <h2>衣物拍照</h2>
         <p>扫码后自动进入拍摄状态，可连续拍多张、全部保存后自动编号；快捷键：<b>空格 = 拍照</b>，<b>回车 = 保存</b></p>
@@ -2665,7 +2680,7 @@ const CapturePage = {
           <textarea v-model="note" rows="2" placeholder="已有瑕疵、特殊洗护要求等（可选）"></textarea>
 
           <label>已拍照片（{{ shots.length }} 张）</label>
-          <div v-if="shots.length" class="shot-queue">
+          <div v-if="shots.length" ref="shotQueueEl" class="shot-queue">
             <div v-for="(s, i) in shots" :key="i" class="shot-thumb">
               <img :src="s" />
               <span class="shot-no">第 {{ i + 1 }} 张</span>

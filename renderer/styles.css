@@ -1267,11 +1267,28 @@ textarea {
 /* 默认（窄屏 / 矮屏 / 高 DPI 小视口）一律单列堆叠：取景区在上、存档信息在下。
    低于 1440 或高度不足 780 时，双栏的「minmax(0,1fr) + 320px 侧栏」会把取景区压到
    比单列更窄（1024–1439 是老机大头，单列反而能给出最宽的取景区），故一律单列。 */
+/* 拍照页：整体固定不滚动（填满内容区），滚动只发生在局部容器内 */
+.capture-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.capture-page .page-head {
+  flex-shrink: 0;
+  margin-bottom: 16px;
+}
+
 .capture-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
+  /* 单列（窄屏/矮屏）时内容可能超出视口：让 capture-layout 自身内部滚动，
+     保证「整体页面」仍固定，滚动发生在这一局部容器内 */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* ≥1440 宽 且 ≥780 高才双栏。
@@ -1288,6 +1305,27 @@ textarea {
        - 26%：中等宽度（1440~1900）时侧栏适当收窄，把空间让给取景区
        - 380px 上限：超宽屏锁死，防止信息栏跟着拉宽反向蚕食取景区 */
     grid-template-columns: minmax(0, 1fr) clamp(320px, 26%, 380px);
+    /* 双栏时整体固定：单行填满容器、不整体滚动，滚动只在右侧缩略图队列内部 */
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .capture-main,
+  .capture-side {
+    min-height: 0;
+  }
+  .capture-side {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .capture-side .shot-queue {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-content: flex-start;
+    padding-right: 4px;
   }
 }
 
